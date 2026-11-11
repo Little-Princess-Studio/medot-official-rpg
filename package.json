@@ -1,0 +1,20 @@
+{
+  "name": "@medot/official-rpg",
+  "version": "0.1.0",
+  "description": "Official RPG project template package for Medot Editor.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./frontend/index.ts",
+    "./scaffold": "./frontend/scaffold.ts",
+    "./manifest": "./frontend/manifest.json"
+  },
+  "files": [
+    "frontend",
+    "medot-template.json",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "@medot/editor-core": "*"
+  }
+}

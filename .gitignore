@@ -1,0 +1,6 @@
+node_modules/
+dist/
+template-dist/
+coverage/
+test-results/
+.DS_Store

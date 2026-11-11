@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "pluginId": "official-rpg",
+  "templateIds": ["standard"],
+  "frontend": "frontend/index.ts"
+}

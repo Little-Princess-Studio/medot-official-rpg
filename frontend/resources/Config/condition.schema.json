@@ -1,0 +1,188 @@
+{
+  "$schema": "https://medot.game/schemas/condition/v1",
+  "version": "1.0.0",
+  "lastUpdated": "2024-01-15T00:00:00Z",
+  "gameVersion": "1.0.0",
+  "conditions": [
+    {
+      "name": "is_player_dead",
+      "displayName": "Is Player Dead",
+      "description": "Check if the player is currently in a dead state",
+      "category": "player",
+      "tags": ["player", "state", "death"],
+      "returnType": "bool",
+      "args": [],
+      "examples": [
+        {
+          "args": [],
+          "description": "If player is dead",
+          "expectedResult": true
+        }
+      ]
+    },
+    {
+      "name": "has_item",
+      "displayName": "Has Item",
+      "description": "Check if the inventory contains a specified item",
+      "category": "inventory",
+      "tags": ["inventory", "item"],
+      "returnType": "bool",
+      "args": [
+        {
+          "name": "itemId",
+          "displayName": "Item ID",
+          "description": "The unique identifier of the item to check",
+          "type": "item_id",
+          "required": true,
+          "placeholder": "e.g., key, potion, sword",
+          "ui": {
+            "widget": "autocomplete",
+            "helpText": "Enter an item ID or select from the suggestion list"
+          }
+        },
+        {
+          "name": "count",
+          "displayName": "Count",
+          "description": "The required quantity of the item (default is 1)",
+          "type": "int",
+          "required": false,
+          "defaultValue": 1,
+          "validation": {
+            "min": 0,
+            "max": 999
+          },
+          "ui": {
+            "widget": "number",
+            "width": "80px"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "args": ["key", 1],
+          "description": "If has a key",
+          "expectedResult": true
+        },
+        {
+          "args": ["gold", 100],
+          "description": "If has 100 gold",
+          "expectedResult": true
+        }
+      ]
+    },
+    {
+      "name": "check_variable",
+      "displayName": "Check Variable",
+      "description": "Check if the specified variable value meets the condition",
+      "category": "world",
+      "tags": ["variable", "state", "value"],
+      "returnType": "bool",
+      "args": [
+        {
+          "name": "variableName",
+          "displayName": "Variable Name",
+          "description": "The name of the variable to check",
+          "type": "string",
+          "required": true,
+          "placeholder": "e.g., playerLevel, questStatus",
+          "validation": {
+            "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$",
+            "notEmpty": true
+          },
+          "ui": {
+            "widget": "text",
+            "helpText": "Use camelCase naming, e.g., playerLevel"
+          }
+        },
+        {
+          "name": "operator",
+          "displayName": "Operator",
+          "description": "The comparison operator",
+          "type": "enum",
+          "required": true,
+          "defaultValue": "==",
+          "enumValues": [
+            { "value": "==", "displayName": "Equals", "description": "Equals" },
+            { "value": "!=", "displayName": "Not Equals", "description": "Not Equals" },
+            { "value": ">", "displayName": "Greater Than", "description": "Greater Than" },
+            { "value": ">=", "displayName": "Greater or Equal", "description": "Greater Than or Equal To" },
+            { "value": "<", "displayName": "Less Than", "description": "Less Than" },
+            { "value": "<=", "displayName": "Less or Equal", "description": "Less Than or Equal To" }
+          ],
+          "ui": {
+            "widget": "select"
+          }
+        },
+        {
+          "name": "expectedValue",
+          "displayName": "Expected Value",
+          "description": "The value to compare against the variable",
+          "type": "string",
+          "required": true,
+          "placeholder": "e.g., 10, true, completed",
+          "ui": {
+            "widget": "text",
+            "helpText": "Enter a value matching the variable type"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "args": ["playerLevel", ">=", "10"],
+          "description": "If player level >= 10",
+          "expectedResult": true
+        },
+        {
+          "args": ["questStatus", "==", "completed"],
+          "description": "If quest status is completed",
+          "expectedResult": true
+        }
+      ]
+    },
+    {
+      "name": "player_in_area",
+      "displayName": "Player In Area",
+      "description": "Check if the player is located within a specified area",
+      "category": "world",
+      "tags": ["player", "location", "area"],
+      "returnType": "bool",
+      "args": [
+        {
+          "name": "areaId",
+          "displayName": "Area ID",
+          "description": "The unique identifier of the area",
+          "type": "string",
+          "required": true,
+          "placeholder": "e.g., boss_room, shop_area, safe_zone",
+          "ui": {
+            "widget": "autocomplete",
+            "helpText": "Enter a defined area ID"
+          }
+        },
+        {
+          "name": "includeBoundary",
+          "displayName": "Include Boundary",
+          "description": "Whether to count the boundary as part of the area",
+          "type": "bool",
+          "required": false,
+          "defaultValue": true,
+          "ui": {
+            "widget": "checkbox"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "args": ["boss_room", true],
+          "description": "If player is in the boss room (including boundary)",
+          "expectedResult": true
+        },
+        {
+          "args": ["danger_zone"],
+          "description": "If player is in the danger zone",
+          "expectedResult": true
+        }
+      ]
+    }
+  ]
+}

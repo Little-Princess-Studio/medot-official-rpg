@@ -1,0 +1,18 @@
+{
+  "id": "official-rpg",
+  "name": "Medot Official RPG",
+  "version": "0.1.0",
+  "author": "Medot Team",
+  "description": "Official RPG project template for Medot Editor.",
+  "category": "built-in",
+  "contributes": {
+    "projectTemplates": [
+      {
+        "id": "standard",
+        "name": "RPG Project",
+        "description": "RPG project with map editing, event logic, and global variables.",
+        "scaffold": "scaffoldStandardProject"
+      }
+    ]
+  }
+}
