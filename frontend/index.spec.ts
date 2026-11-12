@@ -20,7 +20,8 @@ import {
 const fsMocks = vi.hoisted(() => ({
   existsMock: vi.fn(),
   mkdirMock: vi.fn(),
-  readDirMock: vi.fn()
+  readDirMock: vi.fn(),
+  removeMock: vi.fn()
 }));
 
 const persistenceMocks = vi.hoisted(() => ({
@@ -30,7 +31,8 @@ const persistenceMocks = vi.hoisted(() => ({
 vi.mock('@tauri-apps/plugin-fs', () => ({
   exists: fsMocks.existsMock,
   mkdir: fsMocks.mkdirMock,
-  readDir: fsMocks.readDirMock
+  readDir: fsMocks.readDirMock,
+  remove: fsMocks.removeMock
 }));
 
 vi.mock('@core/services/persistence', () => ({
@@ -57,6 +59,7 @@ describe('official RPG plugin registration', () => {
     fsMocks.existsMock.mockResolvedValue(true);
     fsMocks.readDirMock.mockResolvedValue([]);
     fsMocks.mkdirMock.mockResolvedValue(undefined);
+    fsMocks.removeMock.mockResolvedValue(undefined);
     persistenceMocks.safeWriteFileMock.mockResolvedValue(undefined);
   });
 
@@ -133,9 +136,9 @@ describe('official RPG plugin registration', () => {
   it('creates the Godot data adapter when the godot-standard engine is selected', async () => {
     await registerOfficialRpgPlugin();
 
-    const project = await createProjectFromTemplate('/tmp/standard-godot', 'standard', 'godot-standard');
+    const project = await createProjectFromTemplate('/tmp/standard-godot', 'standard', 'godot-standard', undefined, { executable: '/engine/Godot' });
 
-    expect(project).toMatchObject({ settings: { backendEngineId: 'godot-standard' } });
+    expect(project).toMatchObject({ settings: { backendEngineId: 'godot-standard', lastRunTargetId: 'godot-standard', runtimeExecutables: { 'godot-standard': '/engine/Godot' } } });
     const writtenPaths = persistenceMocks.safeWriteFileMock.mock.calls.map((call) => String(call[0]));
     expect(writtenPaths).toContain('/tmp/standard-godot/godot/medot_project_data.gd');
     expect(writtenPaths).toContain('/tmp/standard-godot/godot/README.md');

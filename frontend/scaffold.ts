@@ -67,9 +67,14 @@ export async function scaffoldStandardProject(
  * GDScript adapter (plus usage documentation) that loads the editor-owned JSON
  * from a user-supplied root. It never writes `project.godot` or a main scene.
  */
-export async function scaffoldStandardGodot(targetPath: string, project: GameProject): Promise<void> {
+export async function scaffoldStandardGodot(targetPath: string, project: GameProject, options?: ProjectTemplateScaffoldOptions): Promise<void> {
   const projectRoot = normalizePath(project.projectPath || targetPath);
   const godotDirectory = normalizePath(joinPaths(projectRoot, 'godot'));
+  const executable = options?.engineOptions?.executable;
+  if (typeof executable === 'string' && executable) {
+    project.settings = { ...project.settings, lastRunTargetId: 'godot-standard',
+      runtimeExecutables: { ...project.settings?.runtimeExecutables, 'godot-standard': executable } };
+  }
   await mkdir(godotDirectory, { recursive: true });
   await safeWriteFile(
     normalizePath(joinPaths(godotDirectory, 'medot_project_data.gd')),

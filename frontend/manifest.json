@@ -5,6 +5,7 @@
   "author": "Medot Team",
   "description": "Official RPG project template for Medot Editor.",
   "category": "built-in",
+  "runtimeSetup": "registerStandardRunProvider",
   "contributes": {
     "projectTemplates": [
       {
@@ -20,7 +21,8 @@
         "name": "Godot",
         "description": "Godot 4 data adapter: loads the Standard project's JSON data through FileAccess. Does not generate a game runtime, project.godot, or a main scene.",
         "templateIds": ["standard"],
-        "scaffold": "scaffoldStandardGodot"
+        "scaffold": "scaffoldStandardGodot",
+        "creationComponent": "GodotCreationOptions"
       }
     ]
   }
