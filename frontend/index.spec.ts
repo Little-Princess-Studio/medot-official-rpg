@@ -13,6 +13,7 @@ import { JSSerializer } from '@core/plugins/built-in/serializers/JSSerializer';
 import {
   createProjectFromTemplate,
   getTemplateCapabilities,
+  listProjectEngines,
   listTemplates
 } from '@core/services/projectTemplate';
 
@@ -72,7 +73,9 @@ describe('official RPG plugin registration', () => {
     expect(pluginRegistry.getPlugin('official-rpg')).toBeDefined();
     expect(manifest.id).toBe('official-rpg');
     expect(manifest.contributes?.projectTemplates?.map((template) => template.id)).toEqual(['standard']);
+    expect(manifest.contributes?.projectEngines?.map((engine) => engine.id)).toEqual(['godot-standard']);
     expect(listTemplates().map((template) => template.id)).toEqual(['standard']);
+    expect(listProjectEngines('standard').map((engine) => engine.id)).toEqual(['godot-standard']);
     expect(getTemplateCapabilities('standard')).toEqual({});
     for (const type of ['if', 'repeat', 'loop-while', 'merge', 'set_variable', 'wait', 'debug']) {
       expect(pluginRegistry.getNodeDefinition(type)).toBeDefined();
@@ -122,6 +125,22 @@ describe('official RPG plugin registration', () => {
       expect.stringContaining('"templateId": "standard"'),
       '/tmp/standard-project'
     );
+    const writtenPaths = persistenceMocks.safeWriteFileMock.mock.calls.map((call) => String(call[0]));
+    expect(writtenPaths.some((path) => path.endsWith('medot_project_data.gd'))).toBe(false);
+    expect(writtenPaths).not.toContain('/tmp/standard-project/project.godot');
+  });
+
+  it('creates the Godot data adapter when the godot-standard engine is selected', async () => {
+    await registerOfficialRpgPlugin();
+
+    const project = await createProjectFromTemplate('/tmp/standard-godot', 'standard', 'godot-standard');
+
+    expect(project).toMatchObject({ settings: { backendEngineId: 'godot-standard' } });
+    const writtenPaths = persistenceMocks.safeWriteFileMock.mock.calls.map((call) => String(call[0]));
+    expect(writtenPaths).toContain('/tmp/standard-godot/godot/medot_project_data.gd');
+    expect(writtenPaths).toContain('/tmp/standard-godot/godot/README.md');
+    expect(writtenPaths).not.toContain('/tmp/standard-godot/project.godot');
+    expect(writtenPaths.some((path) => path.endsWith('.tscn'))).toBe(false);
   });
 
   it('is idempotent for the plugin registry', async () => {

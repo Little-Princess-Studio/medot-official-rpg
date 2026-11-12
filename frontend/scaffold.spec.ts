@@ -27,7 +27,7 @@ vi.mock('@core/services/persistence', () => ({
   safeWriteFile: persistenceMocks.safeWriteFileMock
 }));
 
-import { scaffoldStandardProject } from './scaffold';
+import { scaffoldStandardGodot, scaffoldStandardProject } from './scaffold';
 
 const normalizeSlashes = (value: string): string => value.replace(/\\/g, '/');
 
@@ -71,7 +71,6 @@ describe('scaffoldStandardProject', () => {
 
     const writtenPaths = persistenceMocks.safeWriteFileMock.mock.calls.map((call) => call[0]);
     expect(writtenPaths).toEqual([
-      '/tmp/medot-project/editor_project.json',
       '/tmp/medot-project/Config/schema/README.md',
       '/tmp/medot-project/Config/schema/variables.schema.json',
       '/tmp/medot-project/Config/condition.schema.json',
@@ -96,18 +95,49 @@ describe('scaffoldStandardProject', () => {
     expect(writtenPaths).not.toContain('/tmp/medot-project/Config/schema/items.schema.json');
     expect(writtenPaths).not.toContain('/tmp/medot-project/Config/schema/skills.schema.json');
 
-    const projectConfigWrite = persistenceMocks.safeWriteFileMock.mock.calls.find(
-      (call) => call[0] === '/tmp/medot-project/editor_project.json'
-    );
-    expect(projectConfigWrite).toBeTruthy();
-    const savedProject = JSON.parse(projectConfigWrite?.[1] as string) as {
-      templateId?: string;
-      assetConfig: { tilesetsDir: string; dataDir: string; pluginsDir: string };
-    };
-    expect(savedProject.templateId).toBe('standard');
-    expect(savedProject.assetConfig.tilesetsDir).toBe('/tmp/medot-project/tilesets');
-    expect(savedProject.assetConfig.dataDir).toBe('/tmp/medot-project/data');
-    expect(savedProject.assetConfig.pluginsDir).toBe('/tmp/medot-project/plugins');
+    // Core owns editor_project.json, so the base data stage must not write it.
+    expect(writtenPaths).not.toContain('/tmp/medot-project/editor_project.json');
+    expect(writtenPaths).not.toContain('/tmp/medot-project/project.godot');
+    expect(writtenPaths.some((path) => String(path).includes('/godot/'))).toBe(false);
+  });
+
+  it('never writes adapter or engine files during the base stage, even when an engine is selected', async () => {
+    fsMocks.existsMock.mockResolvedValue(true);
+    fsMocks.readDirMock.mockResolvedValue([]);
+    fsMocks.mkdirMock.mockResolvedValue(undefined);
+    persistenceMocks.safeWriteFileMock.mockResolvedValue(undefined);
+
+    await scaffoldStandardProject('/tmp/medot-project', { backendEngineId: 'godot-standard' });
+
+    const writtenPaths = persistenceMocks.safeWriteFileMock.mock.calls.map((call) => String(call[0]));
+    expect(writtenPaths.some((path) => path.endsWith('medot_project_data.gd'))).toBe(false);
+    expect(writtenPaths).not.toContain('/tmp/medot-project/project.godot');
+  });
+
+  it('installs only the Godot data adapter and its README during the engine stage', async () => {
+    fsMocks.mkdirMock.mockResolvedValue(undefined);
+    persistenceMocks.safeWriteFileMock.mockResolvedValue(undefined);
+
+    await scaffoldStandardGodot('/tmp/medot-project', {
+      projectPath: '/tmp/medot-project',
+      templateId: 'standard',
+      assetConfig: {
+        tilesetsDir: '/tmp/medot-project/tilesets',
+        dataDir: '/tmp/medot-project/data',
+        pluginsDir: '/tmp/medot-project/plugins',
+        globalTileSize: 32
+      },
+      maps: {}
+    });
+
+    expect(fsMocks.mkdirMock).toHaveBeenCalledWith('/tmp/medot-project/godot', { recursive: true });
+    const writtenPaths = persistenceMocks.safeWriteFileMock.mock.calls.map((call) => String(call[0]));
+    expect(writtenPaths).toEqual([
+      '/tmp/medot-project/godot/medot_project_data.gd',
+      '/tmp/medot-project/godot/README.md'
+    ]);
+    expect(writtenPaths.some((path) => path.endsWith('project.godot'))).toBe(false);
+    expect(writtenPaths.some((path) => path.endsWith('.tscn'))).toBe(false);
   });
 
   it('rejects a non-empty target directory', async () => {
@@ -154,7 +184,6 @@ describe('scaffoldStandardProject', () => {
 
     try {
       const project = await scaffoldStandardProject(targetDir);
-      const savedProject = JSON.parse(await readFile(join(targetDir, 'editor_project.json'), 'utf8'));
       const schemaReadme = await readFile(join(targetDir, 'Config', 'schema', 'README.md'), 'utf8');
       const schemaDocument = JSON.parse(
         await readFile(join(targetDir, 'Config', 'schema', 'variables.schema.json'), 'utf8')
@@ -165,12 +194,11 @@ describe('scaffoldStandardProject', () => {
 
       expect(normalizeSlashes(project.projectPath)).toBe(normalizeSlashes(targetDir));
       expect(project.templateId).toBe('standard');
-      expect(savedProject.templateId).toBe('standard');
-      expect(normalizeSlashes(savedProject.assetConfig.tilesetsDir)).toBe(
+      expect(normalizeSlashes(project.assetConfig.tilesetsDir)).toBe(
         normalizeSlashes(join(targetDir, 'tilesets'))
       );
-      expect(normalizeSlashes(savedProject.assetConfig.dataDir)).toBe(normalizeSlashes(join(targetDir, 'data')));
-      expect(normalizeSlashes(savedProject.assetConfig.pluginsDir)).toBe(
+      expect(normalizeSlashes(project.assetConfig.dataDir)).toBe(normalizeSlashes(join(targetDir, 'data')));
+      expect(normalizeSlashes(project.assetConfig.pluginsDir)).toBe(
         normalizeSlashes(join(targetDir, 'plugins'))
       );
       expect(schemaReadme).toContain('Schema Directory');

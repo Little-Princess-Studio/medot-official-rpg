@@ -7,7 +7,7 @@ import type { PluginManifest } from '@core/plugins/types';
 import { registerRpgActions } from './actions';
 import { createEngineTools } from './engineTools';
 import { InstructionBuilder } from './serialization/InstructionBuilder';
-import { scaffoldStandardProject } from './scaffold';
+import { scaffoldStandardGodot, scaffoldStandardProject } from './scaffold';
 
 export const manifest = manifestJson as PluginManifest;
 
@@ -33,9 +33,13 @@ export function registerOfficialRpgPlugin(): boolean | Promise<boolean> {
     new Map([['JSSerializer', JSSerializer]]),
     '',
     new Map(),
-    new Map([['scaffoldStandardProject', scaffoldStandardProject]])
+    new Map([['scaffoldStandardProject', scaffoldStandardProject]]),
+    new Map(),
+    new Map(),
+    new Map([['scaffoldStandardGodot', scaffoldStandardGodot]])
   );
 }
 
-export { scaffoldStandardProject };
+export { scaffoldStandardGodot, scaffoldStandardProject };
+export { GODOT_PROJECT_DATA_README, GODOT_PROJECT_DATA_SOURCE } from './godotAdapter';
 export default registerOfficialRpgPlugin;

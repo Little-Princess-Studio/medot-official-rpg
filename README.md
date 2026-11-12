@@ -24,7 +24,24 @@ The Medot Editor host supplies the core SDK modules through the `@core/*` alias:
 
 `frontend/index.ts` default-exports `registerOfficialRpgPlugin()`, which calls `PluginRegistry.register` with plugin ID `official-rpg`. The manifest contributes the `standard` template and resolves the `scaffoldStandardProject` export from `frontend/scaffold.ts`.
 
-The scaffold explicitly writes `templateId: "standard"` into every new `editor_project.json`.
+The scaffold returns a project config with `templateId: "standard"`; core
+persists `editor_project.json` after the optional engine stage succeeds.
+
+## Godot engine integration
+
+The `godot-standard` engine installs a Godot 4 **data adapter**, not a game
+runtime. The callback writes `godot/medot_project_data.gd` and its README; the
+adapter loads `editor_project.json` and `data/database/variables.json` through
+`FileAccess` and exposes `project`, `template_id`, `maps`, `variables`, and
+`settings`.
+
+It deliberately does **not** write `project.godot`, a main scene, or gameplay
+code. Integrate the generated folder into your own Godot 4 project and call:
+
+```gdscript
+var data = preload("res://godot/medot_project_data.gd").new()
+var err := data.load_project("res://")
+```
 
 ## Tests
 

@@ -3,12 +3,13 @@ import projectTemplateDocument from './resources/editor_project.template.json';
 import conditionTemplateDocument from './resources/Config/condition.schema.json';
 import demoPluginSource from './resources/plugins/demo_message_box_node.plugin.js?raw';
 import pluginReadmeSource from './resources/plugins/README.md?raw';
+import { GODOT_PROJECT_DATA_README, GODOT_PROJECT_DATA_SOURCE } from './godotAdapter';
 import type { GameProject } from '@core/store/useProjectStore';
+import type { ProjectTemplateScaffoldOptions } from '@core/plugins/types';
 import type { ConditionCatalogDocument } from '@core/types/condition';
 import { joinPaths, normalizePath } from '@core/utils/path';
 import { safeWriteFile } from '@core/services/persistence';
 
-const PROJECT_CONFIG_FILE = 'editor_project.json';
 const STANDARD_TEMPLATE_ID = 'standard';
 
 const TEMPLATE_DIRECTORIES = [
@@ -32,7 +33,17 @@ interface StandardProjectTemplatePlan {
   files: TemplateFile[];
 }
 
-export async function scaffoldStandardProject(targetPath: string): Promise<GameProject> {
+/**
+ * Create the editor-owned data for a Standard project.
+ *
+ * Data only: this stage never writes `project.godot` or any engine artifact.
+ * The optional Godot engine stage installs a JSON data adapter, and core
+ * persists `editor_project.json` after that stage succeeds.
+ */
+export async function scaffoldStandardProject(
+  targetPath: string,
+  _options?: ProjectTemplateScaffoldOptions
+): Promise<GameProject> {
   const normalizedTargetPath = normalizePath(targetPath);
   await ensureTargetDirectoryIsEmpty(normalizedTargetPath);
 
@@ -49,6 +60,29 @@ export async function scaffoldStandardProject(targetPath: string): Promise<GameP
   return templatePlan.project;
 }
 
+/**
+ * Install the Godot 4 data adapter for a Standard project.
+ *
+ * This is deliberately not a runnable project generator: it writes a typed
+ * GDScript adapter (plus usage documentation) that loads the editor-owned JSON
+ * from a user-supplied root. It never writes `project.godot` or a main scene.
+ */
+export async function scaffoldStandardGodot(targetPath: string, project: GameProject): Promise<void> {
+  const projectRoot = normalizePath(project.projectPath || targetPath);
+  const godotDirectory = normalizePath(joinPaths(projectRoot, 'godot'));
+  await mkdir(godotDirectory, { recursive: true });
+  await safeWriteFile(
+    normalizePath(joinPaths(godotDirectory, 'medot_project_data.gd')),
+    GODOT_PROJECT_DATA_SOURCE,
+    projectRoot
+  );
+  await safeWriteFile(
+    normalizePath(joinPaths(godotDirectory, 'README.md')),
+    GODOT_PROJECT_DATA_README,
+    projectRoot
+  );
+}
+
 function buildStandardProjectTemplatePlan(targetPath: string): StandardProjectTemplatePlan {
   const normalizedTargetPath = normalizePath(targetPath);
   const project = buildTemplateProjectConfig(normalizedTargetPath);
@@ -58,10 +92,6 @@ function buildStandardProjectTemplatePlan(targetPath: string): StandardProjectTe
     project,
     directories: TEMPLATE_DIRECTORIES.map((directory) => normalizePath(joinPaths(normalizedTargetPath, directory))),
     files: [
-      {
-        relativePath: normalizePath(joinPaths(normalizedTargetPath, PROJECT_CONFIG_FILE)),
-        content: JSON.stringify(project, null, 2)
-      },
       {
         relativePath: normalizePath(joinPaths(normalizedTargetPath, 'Config', 'schema', 'README.md')),
         content: `# Schema Directory\n\nThis directory holds table schema definitions for the database.\n\n## Format\nEach \`*.schema.json\` file is a SchemaDocument with \`{ version, tables[] }\`.\n\n## Note\nGame-specific tables (RPG actors, items, etc.) are contributed by plugins.\nThe \`variables.schema.json\` is a neutral engine sample — safe to delete.\n`
