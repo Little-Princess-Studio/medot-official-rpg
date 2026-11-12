@@ -8,6 +8,10 @@ import { registerRpgActions } from './actions';
 import { createEngineTools } from './engineTools';
 import { InstructionBuilder } from './serialization/InstructionBuilder';
 import { scaffoldStandardGodot, scaffoldStandardProject } from './scaffold';
+import GodotCreationOptions from './GodotCreationOptions.vue';
+import { registerStandardRunProvider } from './projectRun';
+export { GodotCreationOptions };
+export { registerStandardRunProvider };
 
 export const manifest = manifestJson as PluginManifest;
 
@@ -21,6 +25,7 @@ export const manifest = manifestJson as PluginManifest;
  * plugin.
  */
 export function registerOfficialRpgPlugin(): boolean | Promise<boolean> {
+  registerStandardRunProvider();
   registerTemplateSerializationProvider('official-rpg', () => new InstructionBuilder());
   registerTemplateToolProvider('official-rpg', createEngineTools);
 
@@ -29,7 +34,7 @@ export function registerOfficialRpgPlugin(): boolean | Promise<boolean> {
       ...manifest,
       nodes: registerRpgActions()
     },
-    new Map(),
+    new Map([['GodotCreationOptions', GodotCreationOptions]]),
     new Map([['JSSerializer', JSSerializer]]),
     '',
     new Map(),
