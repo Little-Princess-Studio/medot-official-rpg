@@ -19,6 +19,7 @@ The Medot Editor host supplies the core SDK modules through the `@core/*` alias:
 - `pluginId`: `official-rpg`
 - `templateIds`: `["standard"]`
 - `frontend`: `frontend/index.ts`
+- `composition.kind`: `template` for `standard`
 
 ## Registration
 
@@ -27,16 +28,19 @@ The Medot Editor host supplies the core SDK modules through the `@core/*` alias:
 The scaffold returns a project config with `templateId: "standard"`; core
 persists `editor_project.json` after the optional engine stage succeeds.
 
-## Godot engine integration
+## Engine integration
 
-The `godot-standard` engine installs a Godot 4 **data adapter**, not a game
-runtime. The callback writes `godot/medot_project_data.gd` and its README; the
-adapter loads `editor_project.json` and `data/database/variables.json` through
-`FileAccess` and exposes `project`, `template_id`, `maps`, `variables`, and
-`settings`.
+The template package owns editor data only. The `godot-standard` engine was
+moved to the `rpg-official-godot-target` package, and the Godot 4 data adapter
+bytes were moved to `rpg-official-godot-target-data` behind the
+`rpg.godot.project-data` capability. The target requests that slot and binds
+the data package as its default provider.
 
-It deliberately does **not** write `project.godot`, a main scene, or gameplay
-code. Integrate the generated folder into your own Godot 4 project and call:
+The adapter is still a **data adapter, not a game runtime**: it loads
+`editor_project.json` and `data/database/variables.json` through `FileAccess`.
+The target deliberately does not write `project.godot`, a main scene, or
+gameplay code. Integrate the generated folder into your own Godot 4 project
+and call:
 
 ```gdscript
 var data = preload("res://godot/medot_project_data.gd").new()

@@ -5,10 +5,7 @@ import {
   clearTemplateSerializationProviders,
   resolveTemplateSerialization
 } from '@core/plugins/core/templateSerialization';
-import {
-  clearTemplateToolProviders,
-  createTemplateTools
-} from '@core/agent/templateTools';
+import { createTemplateTools } from '@core/agent/templateTools';
 import { JSSerializer } from '@core/plugins/built-in/serializers/JSSerializer';
 import {
   createProjectFromTemplate,
@@ -28,12 +25,16 @@ const persistenceMocks = vi.hoisted(() => ({
   safeWriteFileMock: vi.fn()
 }));
 
-vi.mock('@tauri-apps/plugin-fs', () => ({
-  exists: fsMocks.existsMock,
-  mkdir: fsMocks.mkdirMock,
-  readDir: fsMocks.readDirMock,
-  remove: fsMocks.removeMock
-}));
+vi.mock('@tauri-apps/plugin-fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@tauri-apps/plugin-fs')>();
+  return {
+    ...actual,
+    exists: fsMocks.existsMock,
+    mkdir: fsMocks.mkdirMock,
+    readDir: fsMocks.readDirMock,
+    remove: fsMocks.removeMock
+  };
+});
 
 vi.mock('@core/services/persistence', () => ({
   safeWriteFile: persistenceMocks.safeWriteFileMock
@@ -49,7 +50,6 @@ describe('official RPG plugin registration', () => {
     vi.clearAllMocks();
     setActivePinia(createPinia());
     clearTemplateSerializationProviders();
-    clearTemplateToolProviders();
     pluginRegistry.clear();
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     Object.defineProperty(globalThis, 'window', {
@@ -65,20 +65,19 @@ describe('official RPG plugin registration', () => {
 
   afterEach(() => {
     clearTemplateSerializationProviders();
-    clearTemplateToolProviders();
     pluginRegistry.clear();
     vi.restoreAllMocks();
   });
 
-  it('registers plugin official-rpg with the standard template', async () => {
+  it('registers plugin official-rpg with the standard template only', async () => {
     expect(await registerOfficialRpgPlugin()).toBe(true);
 
     expect(pluginRegistry.getPlugin('official-rpg')).toBeDefined();
     expect(manifest.id).toBe('official-rpg');
     expect(manifest.contributes?.projectTemplates?.map((template) => template.id)).toEqual(['standard']);
-    expect(manifest.contributes?.projectEngines?.map((engine) => engine.id)).toEqual(['godot-standard']);
+    expect(manifest.contributes?.projectEngines).toBeUndefined();
     expect(listTemplates().map((template) => template.id)).toEqual(['standard']);
-    expect(listProjectEngines('standard').map((engine) => engine.id)).toEqual(['godot-standard']);
+    expect(listProjectEngines('standard')).toEqual([]);
     expect(getTemplateCapabilities('standard')).toEqual({});
     for (const type of ['if', 'repeat', 'loop-while', 'merge', 'set_variable', 'wait', 'debug']) {
       expect(pluginRegistry.getNodeDefinition(type)).toBeDefined();
@@ -87,7 +86,7 @@ describe('official RPG plugin registration', () => {
     expect(namedRegisterOfficialRpgPlugin).toBe(registerOfficialRpgPlugin);
   });
 
-  it('registers the serialization builder and engine tools by plugin id', async () => {
+  it('registers the serialization builder without contributing engine tools', async () => {
     await registerOfficialRpgPlugin();
 
     const serialization = resolveTemplateSerialization('standard');
@@ -98,12 +97,7 @@ describe('official RPG plugin registration', () => {
     expect(serialization?.builder.build({ nodes: [], edges: [] })).toEqual([]);
 
     expect(resolveTemplateSerialization(undefined)).toBeUndefined();
-    expect(createTemplateTools('/project').map((tool) => tool.name)).toEqual([
-      'engine.create_scene',
-      'engine.add_node',
-      'engine.run_project',
-      'engine.get_debug_output'
-    ]);
+    expect(createTemplateTools('/project')).toEqual([]);
   });
 
   it('stops resolving providers when the plugin is unregistered', async () => {
@@ -117,7 +111,7 @@ describe('official RPG plugin registration', () => {
     expect(createTemplateTools('/project')).toEqual([]);
   });
 
-  it('creates a standard project through the registered scaffold', async () => {
+  it('creates a standard project with editor data only', async () => {
     await registerOfficialRpgPlugin();
 
     const project = await createProjectFromTemplate('/tmp/standard-project', 'standard');
@@ -130,20 +124,17 @@ describe('official RPG plugin registration', () => {
     );
     const writtenPaths = persistenceMocks.safeWriteFileMock.mock.calls.map((call) => String(call[0]));
     expect(writtenPaths.some((path) => path.endsWith('medot_project_data.gd'))).toBe(false);
+    expect(writtenPaths.some((path) => path.includes('/godot/'))).toBe(false);
     expect(writtenPaths).not.toContain('/tmp/standard-project/project.godot');
   });
 
-  it('creates the Godot data adapter when the godot-standard engine is selected', async () => {
+  it('rejects an engine the template package does not own', async () => {
     await registerOfficialRpgPlugin();
 
-    const project = await createProjectFromTemplate('/tmp/standard-godot', 'standard', 'godot-standard', undefined, { executable: '/engine/Godot' });
-
-    expect(project).toMatchObject({ settings: { backendEngineId: 'godot-standard', lastRunTargetId: 'godot-standard', runtimeExecutables: { 'godot-standard': '/engine/Godot' } } });
-    const writtenPaths = persistenceMocks.safeWriteFileMock.mock.calls.map((call) => String(call[0]));
-    expect(writtenPaths).toContain('/tmp/standard-godot/godot/medot_project_data.gd');
-    expect(writtenPaths).toContain('/tmp/standard-godot/godot/README.md');
-    expect(writtenPaths).not.toContain('/tmp/standard-godot/project.godot');
-    expect(writtenPaths.some((path) => path.endsWith('.tscn'))).toBe(false);
+    await expect(createProjectFromTemplate('/tmp/standard-godot', 'standard', 'godot-standard'))
+      .rejects.toThrow('Unknown project engine: godot-standard');
+    expect(fsMocks.mkdirMock).not.toHaveBeenCalled();
+    expect(persistenceMocks.safeWriteFileMock).not.toHaveBeenCalled();
   });
 
   it('is idempotent for the plugin registry', async () => {
