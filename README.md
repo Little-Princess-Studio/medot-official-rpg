@@ -28,6 +28,23 @@ The Medot Editor host supplies the core SDK modules through the `@core/*` alias:
 The scaffold returns a project config with `templateId: "standard"`; core
 persists `editor_project.json` after the optional engine stage succeeds.
 
+## Asset landing
+
+The RPG plugin contributes a `Materials` destination to output nodes without
+requiring an engine target. Processed images and slices land in the same material
+library used by the canvas and GUI editor: `<assetConfig.dataDir>/materials`
+(normally `<project>/data/materials`). Existing files require confirmation;
+case-only collisions block export. The shared host transaction writer rechecks
+file hashes and rolls back a failed batch. Development mode loads this provider
+from source through the regular plugin loader.
+
+Logical slicing exports the processed original texture and a version 1 region
+descriptor in one transaction, named `<output>.png` and `<output>.atlas.json`
+(the image extension follows its actual format). Each descriptor names a sibling
+image and stable region IDs with integer `x/y/w/h` rectangles. The material
+browser and GUI consume these regions without cropped files or engine-specific
+resources. Independent slice files remain an explicit output option.
+
 ## Engine integration
 
 The template package owns editor data only. The `godot-standard` engine was

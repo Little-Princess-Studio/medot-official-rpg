@@ -6,6 +6,14 @@
   "description": "Official RPG project template for Medot Editor.",
   "category": "built-in",
   "contributes": {
+    "assetLandings": [
+      {
+        "id": "rpg-asset-landing",
+        "label": "RPG project materials",
+        "projectTemplateId": "standard",
+        "provider": "rpgAssetLandingProvider"
+      }
+    ],
     "projectTemplates": [
       {
         "id": "standard",

@@ -7,6 +7,7 @@ import {
 } from '@core/plugins/core/templateSerialization';
 import { createTemplateTools } from '@core/agent/templateTools';
 import { JSSerializer } from '@core/plugins/built-in/serializers/JSSerializer';
+import { getLandingAvailability, listLandingTargets } from '@core/assetLanding/service';
 import {
   createProjectFromTemplate,
   getTemplateCapabilities,
@@ -98,6 +99,19 @@ describe('official RPG plugin registration', () => {
 
     expect(resolveTemplateSerialization(undefined)).toBeUndefined();
     expect(createTemplateTools('/project')).toEqual([]);
+  });
+
+  it('offers asset landing for standard projects without an engine target', async () => {
+    await registerOfficialRpgPlugin();
+    const project = { projectPath: '/project', templateId: 'standard' };
+
+    expect(getLandingAvailability(project)).toMatchObject({ available: true });
+    expect(await listLandingTargets(project)).toEqual([
+      expect.objectContaining({ id: 'materials', acceptedMimeTypes: expect.arrayContaining(['image/png']) })
+    ]);
+
+    pluginRegistry.unregister('official-rpg');
+    expect(getLandingAvailability(project)).toMatchObject({ available: false });
   });
 
   it('stops resolving providers when the plugin is unregistered', async () => {

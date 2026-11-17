@@ -6,6 +6,7 @@ import type { PluginManifest } from '@core/plugins/types';
 import { registerRpgActions } from './actions';
 import { InstructionBuilder } from './serialization/InstructionBuilder';
 import { scaffoldStandardProject } from './scaffold';
+import { rpgAssetLandingProvider } from './assetLanding';
 
 export const manifest = manifestJson as PluginManifest;
 
@@ -30,7 +31,7 @@ export function registerOfficialRpgPlugin(): boolean | Promise<boolean> {
     '',
     new Map(),
     new Map([['scaffoldStandardProject', scaffoldStandardProject]]),
-    new Map(),
+    new Map([['rpgAssetLandingProvider', rpgAssetLandingProvider]]),
     new Map(),
     new Map()
   );
