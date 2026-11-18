@@ -45,6 +45,34 @@ image and stable region IDs with integer `x/y/w/h` rectangles. The material
 browser and GUI consume these regions without cropped files or engine-specific
 resources. Independent slice files remain an explicit output option.
 
+## Asset canvas
+
+The template contributes map and walking workflows and a landing adapter for the
+asset canvas. The palette offers a choice between subgraph insertion and direct
+expansion for the composite workflows.
+
+- `standard-walking-subgraph` and `standard-walking-preset` resolve
+  `insertStandardWalkingWorkflow`, which delegates insertion to the core canvas
+  runtime. They require the `image` and `walking-video` model capabilities, so
+  model packages such as Qwen Image Turbo and H3 provide the implementations
+  while this package names no model, provider, or ComfyUI node.
+- `standard-tilemap` and `standard-desert-town` use the shared
+  `@medot/asset-workflows` source library. It is bundled from the editor source
+  tree, not installed separately at runtime.
+- `rpg-asset-landing` resolves `rpgAssetLandingProvider` and offers
+  three project-owned targets: `assets/characters`, `data/materials` (the
+  Material Library root) and `tilesets` (the map editor tileset root). The
+  image formats are PNG, JPEG, and WebP; Materials also accepts GIF and atlas
+  descriptors, and Tilesets accepts the tilemap JSON sidecar. The material
+  directory follows the project's configured asset data directory.
+
+Landing is a two-phase plan and commit. Commit recomputes the plan and writes
+through `asset_landing_commit`, which re-checks every path precondition under
+its journaled transaction. Landing writes bytes only: it creates no Godot
+`.import` files, does not edit `editor_project.json`, and does not wire assets
+into scenes. The Godot data adapter reads JSON only, so no engine runtime
+consumption is claimed.
+
 ## Engine integration
 
 The template package owns editor data only. The `godot-standard` engine was

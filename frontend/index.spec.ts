@@ -45,6 +45,7 @@ import registerOfficialRpgPlugin, {
   manifest,
   registerOfficialRpgPlugin as namedRegisterOfficialRpgPlugin
 } from './index';
+import { rpgAssetLandingProvider } from './assetLanding';
 
 describe('official RPG plugin registration', () => {
   beforeEach(() => {
@@ -79,12 +80,46 @@ describe('official RPG plugin registration', () => {
     expect(manifest.contributes?.projectEngines).toBeUndefined();
     expect(listTemplates().map((template) => template.id)).toEqual(['standard']);
     expect(listProjectEngines('standard')).toEqual([]);
-    expect(getTemplateCapabilities('standard')).toEqual({});
+    expect(getTemplateCapabilities('standard')).toEqual({ walkingSpriteSample: true, characterArtSample: true });
     for (const type of ['if', 'repeat', 'loop-while', 'merge', 'set_variable', 'wait', 'debug']) {
       expect(pluginRegistry.getNodeDefinition(type)).toBeDefined();
       expect(pluginRegistry.getSerializer(type)).toBe(JSSerializer);
     }
     expect(namedRegisterOfficialRpgPlugin).toBe(registerOfficialRpgPlugin);
+  });
+
+  it('exposes the standard walking workflows and asset landing adapter', async () => {
+    await registerOfficialRpgPlugin();
+
+    expect(manifest.contributes?.templateCanvasWorkflows?.map((workflow) => workflow.id)).toEqual([
+      'standard-tilemap',
+      'standard-desert-town',
+      'standard-walking-subgraph',
+      'standard-walking-preset'
+    ]);
+    expect(pluginRegistry.getTemplateCanvasWorkflows('standard').map((workflow) => workflow.kind)).toEqual([
+      'tilemap',
+      'desert-town',
+      'subgraph',
+      'preset'
+    ]);
+    expect(pluginRegistry.getTemplateCanvasWorkflows('rmva')).toEqual([]);
+
+    const landing = pluginRegistry.getAssetLandingProvider('standard');
+    expect(landing?.contribution).toMatchObject({
+      id: 'rpg-asset-landing',
+      projectTemplateId: 'standard'
+    });
+    expect(landing?.provider).toBe(rpgAssetLandingProvider);
+  });
+
+  it('removes the asset workflows and landing adapter when unregistered', async () => {
+    await registerOfficialRpgPlugin();
+
+    pluginRegistry.unregister('official-rpg');
+
+    expect(pluginRegistry.getTemplateCanvasWorkflows('standard')).toEqual([]);
+    expect(pluginRegistry.getAssetLandingProvider('standard')).toBeUndefined();
   });
 
   it('registers the serialization builder without contributing engine tools', async () => {
@@ -107,7 +142,9 @@ describe('official RPG plugin registration', () => {
 
     expect(getLandingAvailability(project)).toMatchObject({ available: true });
     expect(await listLandingTargets(project)).toEqual([
-      expect.objectContaining({ id: 'materials', acceptedMimeTypes: expect.arrayContaining(['image/png']) })
+      expect.objectContaining({ id: 'characters', acceptedMimeTypes: expect.arrayContaining(['image/png']) }),
+      expect.objectContaining({ id: 'materials', acceptedMimeTypes: expect.arrayContaining(['image/png']) }),
+      expect.objectContaining({ id: 'tilesets', acceptedMimeTypes: expect.arrayContaining(['image/png', 'application/json']) })
     ]);
 
     pluginRegistry.unregister('official-rpg');

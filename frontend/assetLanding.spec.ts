@@ -48,6 +48,18 @@ describe('RPG material landing', () => {
     })]);
   });
 
+  it('keeps character and tilemap targets alongside atlas-aware materials', async () => {
+    expect((await rpgAssetLandingProvider.listTargets(request().context)).map((target) => target.id)).toEqual(['characters', 'materials', 'tilesets']);
+    const character = await rpgAssetLandingProvider.prepareLanding({ ...request(), targetId: 'characters' });
+    expect(character.writes[0]?.destinationPath).toBe(join(projectPath, 'assets/characters/切片 1.png'));
+    const metadata = { id: 'map', fileName: 'map.json', mimeType: 'application/json', bytes: new TextEncoder().encode('{}') };
+    const tiles = await rpgAssetLandingProvider.prepareLanding({ ...request(), targetId: 'tilesets', assets: [asset, metadata] });
+    expect(tiles.commitBlocked).toBe(false);
+    expect(tiles.writes.map((write) => write.destinationPath)).toEqual([join(projectPath, 'tilesets/切片 1.png'), join(projectPath, 'tilesets/map.json')]);
+    const rejected = await rpgAssetLandingProvider.prepareLanding({ ...request(), targetId: 'characters', assets: [metadata] });
+    expect(rejected.commitBlocked).toBe(true);
+  });
+
   it('requires renewed confirmation if an existing material changes after preview', async () => {
     const directory = join(projectPath, '资源/materials');
     await mkdir(directory, { recursive: true });

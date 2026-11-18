@@ -14,9 +14,17 @@ import type {
 
 const CONTRIBUTION_ID = 'rpg-asset-landing';
 const TARGETS = [{
+  id: 'characters',
+  label: 'Characters',
+  acceptedMimeTypes: ['image/png', 'image/jpeg', 'image/webp']
+}, {
   id: 'materials',
   label: 'Materials',
   acceptedMimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'application/json']
+}, {
+  id: 'tilesets',
+  label: 'Tilesets',
+  acceptedMimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'application/json']
 }] as const;
 
 export class RpgLandingInputError extends Error {
@@ -27,18 +35,19 @@ export class RpgLandingInputError extends Error {
 }
 
 async function prepareLanding({ context, targetId, assets }: AssetLandingPrepareRequest): Promise<AssetLandingPlan> {
-  if (targetId !== 'materials') throw new RpgLandingInputError('target');
+  const target = TARGETS.find((entry) => entry.id === targetId);
+  if (target === undefined) throw new RpgLandingInputError('target');
   const project = useProjectStore().project;
-  const directory = resolveMaterialRoot({
+  const directory = targetId === 'materials' ? resolveMaterialRoot({
     projectPath: context.projectPath,
     assetConfig: normalizePath(project.projectPath) === normalizePath(context.projectPath) ? project.assetConfig : undefined
-  });
+  }) : normalizePath(joinPaths(context.projectPath, ...(targetId === 'characters' ? ['assets', 'characters'] : ['tilesets'])));
   const entries = await exists(directory) ? await readDir(directory) : [];
   const conflicts: AssetLandingConflict[] = [];
   const writes: AssetLandingWrite[] = [];
   const names = new Set<string>();
   // An atlas descriptor is valid only as part of the image batch it describes.
-  for (const asset of assets.filter(asset => asset.mimeType === 'application/json')) {
+  for (const asset of assets.filter(asset => targetId === 'materials' && asset.mimeType === 'application/json')) {
     if (!/(?:^|\/)atlas\.json$|\.atlas\.json$/i.test(asset.fileName)) throw new RpgLandingInputError('atlas descriptor name');
     const atlas = parseMaterialAtlas(JSON.parse(new TextDecoder().decode(asset.bytes)));
     if (!assets.some(image => image.fileName === atlas.image && image.mimeType.startsWith('image/'))) {
@@ -55,10 +64,10 @@ async function prepareLanding({ context, targetId, assets }: AssetLandingPrepare
     const folded = asset.fileName.toLowerCase();
     if (names.has(folded)) throw new RpgLandingInputError('duplicate file name');
     names.add(folded);
-    if (!TARGETS[0].acceptedMimeTypes.some((mime) => mime === asset.mimeType)) {
+    if (!target.acceptedMimeTypes.some((mime) => mime === asset.mimeType)) {
       conflicts.push({
         id: `mime:${asset.id}`, kind: 'unsupportedMimeType', severity: 'block',
-        assetId: asset.id, mimeType: asset.mimeType, acceptedMimeTypes: TARGETS[0].acceptedMimeTypes,
+        assetId: asset.id, mimeType: asset.mimeType, acceptedMimeTypes: target.acceptedMimeTypes,
         message: `Unsupported material type: ${asset.mimeType}`
       });
       continue;
