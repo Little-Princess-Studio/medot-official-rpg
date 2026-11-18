@@ -5,7 +5,14 @@
   "author": "Medot Team",
   "description": "Official RPG project template for Medot Editor.",
   "category": "built-in",
+  "runtimeSetup": "registerRpgAgentTools",
   "contributes": {
+    "agentRoles": [
+      { "id": "official-rpg.events", "title": "RPG event editor", "description": "Edit existing NPC variable condition nodes.", "instructions": "Read event refs and revisions, edit existing check_variable conditions, validate references. Changes persist event editor data. The shipped template has no switch condition contract; do not invent one or claim runtime validation.", "executionClass": "content", "toolIds": ["official-rpg.events.read", "official-rpg.events.edit", "official-rpg.events.validate"] },
+      { "id": "official-rpg.data", "title": "RPG data designer", "description": "Edit global variable names and values.", "instructions": "Read current rows, apply revision checked edits, and validate. State that maps, event commands and engine execution are outside these tools.", "executionClass": "content", "toolIds": ["official-rpg.variables.read", "official-rpg.variables.edit", "official-rpg.variables.validate"] },
+      { "id": "official-rpg.qa", "title": "RPG data QA", "description": "Validate current editable global variables.", "instructions": "Report validation violations and scope. Do not claim engine execution or event validation.", "executionClass": "verification", "toolIds": ["official-rpg.variables.read", "official-rpg.variables.validate"] }
+    ],
+    "agentWorkflows": [{ "id": "official-rpg.data-change", "title": "Global variable change", "description": "Edit variable data and independently validate it.", "roleIds": ["official-rpg.data", "official-rpg.qa"] }],
     "projectTemplates": [
       {
         "id": "standard",

@@ -6,6 +6,9 @@ import type { PluginManifest } from '@core/plugins/types';
 import { registerRpgActions } from './actions';
 import { InstructionBuilder } from './serialization/InstructionBuilder';
 import { scaffoldStandardProject } from './scaffold';
+import { registerRpgAgentTools } from './agentTools';
+
+export { registerRpgAgentTools };
 
 export const manifest = manifestJson as PluginManifest;
 
@@ -18,6 +21,7 @@ export const manifest = manifestJson as PluginManifest;
  * `rpg-official-godot-target-data`.
  */
 export function registerOfficialRpgPlugin(): boolean | Promise<boolean> {
+  registerRpgAgentTools();
   registerTemplateSerializationProvider('official-rpg', () => new InstructionBuilder());
 
   return pluginRegistry.register(

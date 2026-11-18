@@ -97,7 +97,14 @@ describe('official RPG plugin registration', () => {
     expect(serialization?.builder.build({ nodes: [], edges: [] })).toEqual([]);
 
     expect(resolveTemplateSerialization(undefined)).toBeUndefined();
-    expect(createTemplateTools('/project')).toEqual([]);
+    expect(createTemplateTools('/project').map((tool) => tool.name)).toEqual([
+      'official-rpg.variables.read',
+      'official-rpg.variables.edit',
+      'official-rpg.variables.validate',
+      'official-rpg.events.read',
+      'official-rpg.events.edit',
+      'official-rpg.events.validate'
+    ]);
   });
 
   it('stops resolving providers when the plugin is unregistered', async () => {
