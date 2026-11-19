@@ -9,6 +9,11 @@ Source development and tests run from the editor checkout so they use the
 same host SDK, compiler and test configuration. The package can also be built
 independently of the editor frontend and installed through Manage Templates.
 
+Package `0.1.1` gives the updated RPG template its own installable version.
+Install it alongside `0.1.0`, then explicitly select it in the composition of
+any existing project you want to upgrade. This version does not change the
+project-data contract used by the Godot target and its data provider.
+
 The Medot Editor host supplies the core SDK modules through the `@core/*` alias: Vue types, Tauri filesystem access, the persistence adapter, project types, and the plugin registry. `@medot/editor-core` is declared as a peer dependency because the host must provide that SDK.
 
 ## Descriptor

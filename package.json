@@ -1,6 +1,6 @@
 {
   "name": "@medot/official-rpg",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official RPG project template package for Medot Editor.",
   "type": "module",
   "sideEffects": false,
