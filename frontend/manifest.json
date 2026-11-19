@@ -5,24 +5,76 @@
   "author": "Medot Team",
   "description": "Official RPG project template for Medot Editor.",
   "category": "built-in",
-  "runtimeSetup": "registerStandardRunProvider",
+  "runtimeSetup": "registerRpgAgentTools",
   "contributes": {
+    "agentRoles": [
+      { "id": "official-rpg.events", "title": "RPG event editor", "description": "Edit existing NPC variable condition nodes.", "instructions": "Read event refs and revisions, edit existing check_variable conditions, validate references. Changes persist event editor data. The shipped template has no switch condition contract; do not invent one or claim runtime validation.", "executionClass": "content", "toolIds": ["official-rpg.events.read", "official-rpg.events.edit", "official-rpg.events.validate"] },
+      { "id": "official-rpg.data", "title": "RPG data designer", "description": "Edit global variable names and values.", "instructions": "Read current rows, apply revision checked edits, and validate. State that maps, event commands and engine execution are outside these tools.", "executionClass": "content", "toolIds": ["official-rpg.variables.read", "official-rpg.variables.edit", "official-rpg.variables.validate"] },
+      { "id": "official-rpg.qa", "title": "RPG data QA", "description": "Validate current editable global variables.", "instructions": "Report validation violations and scope. Do not claim engine execution or event validation.", "executionClass": "verification", "toolIds": ["official-rpg.variables.read", "official-rpg.variables.validate"] }
+    ],
+    "agentWorkflows": [{ "id": "official-rpg.data-change", "title": "Global variable change", "description": "Edit variable data and independently validate it.", "roleIds": ["official-rpg.data", "official-rpg.qa"] }],
+    "assetLandings": [
+      {
+        "id": "rpg-asset-landing",
+        "label": "RPG project materials",
+        "projectTemplateId": "standard",
+        "provider": "rpgAssetLandingProvider"
+      }
+    ],
     "projectTemplates": [
       {
         "id": "standard",
         "name": "RPG Project",
         "description": "RPG project with map editing, event logic, and global variables.",
+        "capabilities": { "walkingSpriteSample": true, "characterArtSample": true },
         "scaffold": "scaffoldStandardProject"
       }
     ],
-    "projectEngines": [
+    "templateCanvasWorkflows": [
       {
-        "id": "godot-standard",
-        "name": "Godot",
-        "description": "Godot 4 data adapter: loads the Standard project's JSON data through FileAccess. Does not generate a game runtime, project.godot, or a main scene.",
-        "templateIds": ["standard"],
-        "scaffold": "scaffoldStandardGodot",
-        "creationComponent": "GodotCreationOptions"
+        "id": "standard-tilemap",
+        "requiredModelCapabilities": ["image"],
+        "projectTemplateId": "standard",
+        "kind": "tilemap",
+        "insertion": "wrap",
+        "label": "assetCanvas.tilemap.title",
+        "description": "assetCanvas.tilemap.description",
+        "icon": "mapStitch",
+        "factory": "insertStandardTilemapWorkflow"
+      },
+      {
+        "id": "standard-desert-town",
+        "requiredModelCapabilities": ["image"],
+        "projectTemplateId": "standard",
+        "kind": "desert-town",
+        "insertion": "wrap",
+        "label": "assetCanvas.desertTown.title",
+        "description": "assetCanvas.desertTown.description",
+        "icon": "mapStitch",
+        "factory": "insertDesertTownWorkflow"
+      },
+      {
+        "id": "standard-walking-subgraph",
+        "requiredModelCapabilities": ["image", "walking-video"],
+        "projectTemplateId": "standard",
+        "kind": "subgraph",
+        "insertion": "factory",
+        "label": "assetCanvas.subgraph.walking",
+        "description": "assetCanvas.palette.descriptions.walkingSubgraph",
+        "icon": "walkingSubgraph",
+        "factory": "insertStandardWalkingWorkflow",
+        "primary": true
+      },
+      {
+        "id": "standard-walking-preset",
+        "requiredModelCapabilities": ["image", "walking-video"],
+        "projectTemplateId": "standard",
+        "kind": "preset",
+        "insertion": "factory",
+        "label": "assetCanvas.walking.title",
+        "description": "assetCanvas.palette.descriptions.walkingPreset",
+        "icon": "walkingPreset",
+        "factory": "insertStandardWalkingWorkflow"
       }
     ]
   }

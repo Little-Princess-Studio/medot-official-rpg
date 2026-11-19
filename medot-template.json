@@ -2,5 +2,13 @@
   "version": 1,
   "pluginId": "official-rpg",
   "templateIds": ["standard"],
-  "frontend": "frontend/index.ts"
+  "frontend": "frontend/index.ts",
+  "composition": {
+    "kind": "template",
+    "forTemplates": ["standard"],
+    "forTargets": [],
+    "requires": [],
+    "provides": [],
+    "defaults": []
+  }
 }

@@ -3,7 +3,6 @@ import projectTemplateDocument from './resources/editor_project.template.json';
 import conditionTemplateDocument from './resources/Config/condition.schema.json';
 import demoPluginSource from './resources/plugins/demo_message_box_node.plugin.js?raw';
 import pluginReadmeSource from './resources/plugins/README.md?raw';
-import { GODOT_PROJECT_DATA_README, GODOT_PROJECT_DATA_SOURCE } from './godotAdapter';
 import type { GameProject } from '@core/store/useProjectStore';
 import type { ProjectTemplateScaffoldOptions } from '@core/plugins/types';
 import type { ConditionCatalogDocument } from '@core/types/condition';
@@ -36,9 +35,8 @@ interface StandardProjectTemplatePlan {
 /**
  * Create the editor-owned data for a Standard project.
  *
- * Data only: this stage never writes `project.godot` or any engine artifact.
- * The optional Godot engine stage installs a JSON data adapter, and core
- * persists `editor_project.json` after that stage succeeds.
+ * Data only: this stage never writes `project.godot`, an engine adapter, or
+ * any engine artifact. Engine stages are contributed by target packages.
  */
 export async function scaffoldStandardProject(
   targetPath: string,
@@ -58,34 +56,6 @@ export async function scaffoldStandardProject(
   }
 
   return templatePlan.project;
-}
-
-/**
- * Install the Godot 4 data adapter for a Standard project.
- *
- * This is deliberately not a runnable project generator: it writes a typed
- * GDScript adapter (plus usage documentation) that loads the editor-owned JSON
- * from a user-supplied root. It never writes `project.godot` or a main scene.
- */
-export async function scaffoldStandardGodot(targetPath: string, project: GameProject, options?: ProjectTemplateScaffoldOptions): Promise<void> {
-  const projectRoot = normalizePath(project.projectPath || targetPath);
-  const godotDirectory = normalizePath(joinPaths(projectRoot, 'godot'));
-  const executable = options?.engineOptions?.executable;
-  if (typeof executable === 'string' && executable) {
-    project.settings = { ...project.settings, lastRunTargetId: 'godot-standard',
-      runtimeExecutables: { ...project.settings?.runtimeExecutables, 'godot-standard': executable } };
-  }
-  await mkdir(godotDirectory, { recursive: true });
-  await safeWriteFile(
-    normalizePath(joinPaths(godotDirectory, 'medot_project_data.gd')),
-    GODOT_PROJECT_DATA_SOURCE,
-    projectRoot
-  );
-  await safeWriteFile(
-    normalizePath(joinPaths(godotDirectory, 'README.md')),
-    GODOT_PROJECT_DATA_README,
-    projectRoot
-  );
 }
 
 function buildStandardProjectTemplatePlan(targetPath: string): StandardProjectTemplatePlan {

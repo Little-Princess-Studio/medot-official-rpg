@@ -4,9 +4,13 @@
   "description": "Official RPG project template package for Medot Editor.",
   "type": "module",
   "sideEffects": false,
+  "dependencies": {
+    "@medot/asset-workflows": "file:../medot-asset-workflows"
+  },
   "exports": {
     ".": "./frontend/index.ts",
     "./scaffold": "./frontend/scaffold.ts",
+    "./project-data-contract": "./frontend/projectDataContract.ts",
     "./manifest": "./frontend/manifest.json"
   },
   "files": [
