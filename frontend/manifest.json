@@ -13,12 +13,68 @@
       { "id": "official-rpg.qa", "title": "RPG data QA", "description": "Validate current editable global variables.", "instructions": "Report validation violations and scope. Do not claim engine execution or event validation.", "executionClass": "verification", "toolIds": ["official-rpg.variables.read", "official-rpg.variables.validate"] }
     ],
     "agentWorkflows": [{ "id": "official-rpg.data-change", "title": "Global variable change", "description": "Edit variable data and independently validate it.", "roleIds": ["official-rpg.data", "official-rpg.qa"] }],
+    "assetLandings": [
+      {
+        "id": "rpg-asset-landing",
+        "label": "RPG project materials",
+        "projectTemplateId": "standard",
+        "provider": "rpgAssetLandingProvider"
+      }
+    ],
     "projectTemplates": [
       {
         "id": "standard",
         "name": "RPG Project",
         "description": "RPG project with map editing, event logic, and global variables.",
+        "capabilities": { "walkingSpriteSample": true, "characterArtSample": true },
         "scaffold": "scaffoldStandardProject"
+      }
+    ],
+    "templateCanvasWorkflows": [
+      {
+        "id": "standard-tilemap",
+        "requiredModelCapabilities": ["image"],
+        "projectTemplateId": "standard",
+        "kind": "tilemap",
+        "insertion": "wrap",
+        "label": "assetCanvas.tilemap.title",
+        "description": "assetCanvas.tilemap.description",
+        "icon": "mapStitch",
+        "factory": "insertStandardTilemapWorkflow"
+      },
+      {
+        "id": "standard-desert-town",
+        "requiredModelCapabilities": ["image"],
+        "projectTemplateId": "standard",
+        "kind": "desert-town",
+        "insertion": "wrap",
+        "label": "assetCanvas.desertTown.title",
+        "description": "assetCanvas.desertTown.description",
+        "icon": "mapStitch",
+        "factory": "insertDesertTownWorkflow"
+      },
+      {
+        "id": "standard-walking-subgraph",
+        "requiredModelCapabilities": ["image", "walking-video"],
+        "projectTemplateId": "standard",
+        "kind": "subgraph",
+        "insertion": "factory",
+        "label": "assetCanvas.subgraph.walking",
+        "description": "assetCanvas.palette.descriptions.walkingSubgraph",
+        "icon": "walkingSubgraph",
+        "factory": "insertStandardWalkingWorkflow",
+        "primary": true
+      },
+      {
+        "id": "standard-walking-preset",
+        "requiredModelCapabilities": ["image", "walking-video"],
+        "projectTemplateId": "standard",
+        "kind": "preset",
+        "insertion": "factory",
+        "label": "assetCanvas.walking.title",
+        "description": "assetCanvas.palette.descriptions.walkingPreset",
+        "icon": "walkingPreset",
+        "factory": "insertStandardWalkingWorkflow"
       }
     ]
   }

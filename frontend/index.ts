@@ -9,6 +9,10 @@ import { scaffoldStandardProject } from './scaffold';
 import { registerRpgAgentTools } from './agentTools';
 
 export { registerRpgAgentTools };
+import { rpgAssetLandingProvider } from './assetLanding';
+import { insertStandardWalkingWorkflow } from './templateCanvasWorkflows';
+import { insertStandardTilemapWorkflow } from './tilemapWorkflow';
+import { insertDesertTownWorkflow } from '@medot/asset-workflows/desert-town';
 
 export const manifest = manifestJson as PluginManifest;
 
@@ -16,7 +20,8 @@ export const manifest = manifestJson as PluginManifest;
  * Register the official RPG template package.
  *
  * This package owns the `standard` template, its editor data scaffold, RPG
- * action nodes, and the event instruction builder. Engine integration lives in
+ * action nodes, the event instruction builder, the template's asset-canvas
+ * workflows, and the asset landing adapter. Engine integration lives in
  * `rpg-official-godot-target`; the Godot data adapter lives in
  * `rpg-official-godot-target-data`.
  */
@@ -34,11 +39,15 @@ export function registerOfficialRpgPlugin(): boolean | Promise<boolean> {
     '',
     new Map(),
     new Map([['scaffoldStandardProject', scaffoldStandardProject]]),
-    new Map(),
-    new Map(),
+    new Map([['rpgAssetLandingProvider', rpgAssetLandingProvider]]),
+    new Map([['insertStandardWalkingWorkflow', insertStandardWalkingWorkflow], ['insertStandardTilemapWorkflow', insertStandardTilemapWorkflow], ['insertDesertTownWorkflow', insertDesertTownWorkflow]]),
     new Map()
   );
 }
 
 export { scaffoldStandardProject };
+export { rpgAssetLandingProvider } from './assetLanding';
+export { insertStandardWalkingWorkflow } from './templateCanvasWorkflows';
+export { insertStandardTilemapWorkflow } from './tilemapWorkflow';
+export { insertDesertTownWorkflow };
 export default registerOfficialRpgPlugin;
