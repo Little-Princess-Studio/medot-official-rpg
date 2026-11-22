@@ -9,7 +9,7 @@ Source development and tests run from the editor checkout so they use the
 same host SDK, compiler and test configuration. The package can also be built
 independently of the editor frontend and installed through Manage Templates.
 
-Package `0.1.1` gives the updated RPG template its own installable version.
+Package `0.1.2` gives the updated RPG template its own installable version.
 Install it alongside `0.1.0`, then explicitly select it in the composition of
 any existing project you want to upgrade. This version does not change the
 project-data contract used by the Godot target and its data provider.
