@@ -7,14 +7,20 @@ import { registerRpgActions } from './actions';
 import { InstructionBuilder } from './serialization/InstructionBuilder';
 import { scaffoldStandardProject } from './scaffold';
 import { registerRpgAgentTools } from './agentTools';
-
-export { registerRpgAgentTools };
+import { registerRpgVerificationRunners } from './verificationRunner';
 import { rpgAssetLandingProvider } from './assetLanding';
 import { insertStandardWalkingWorkflow } from './templateCanvasWorkflows';
 import { insertStandardTilemapWorkflow } from './tilemapWorkflow';
 import { insertDesertTownWorkflow } from '@medot/asset-workflows/desert-town';
 
 export const manifest = manifestJson as PluginManifest;
+
+export { registerRpgAgentTools };
+
+export function registerRpgRuntime(): void {
+  registerRpgAgentTools();
+  registerRpgVerificationRunners();
+}
 
 /**
  * Register the official RPG template package.
@@ -26,7 +32,7 @@ export const manifest = manifestJson as PluginManifest;
  * `rpg-official-godot-target-data`.
  */
 export function registerOfficialRpgPlugin(): boolean | Promise<boolean> {
-  registerRpgAgentTools();
+  registerRpgRuntime();
   registerTemplateSerializationProvider('official-rpg', () => new InstructionBuilder());
 
   return pluginRegistry.register(
