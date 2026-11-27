@@ -1,0 +1,6 @@
+# Editing a Standard variable condition
+
+- `official-rpg.variables.read` accepts `table: "variables"` and an optional row offset. It returns up to 100 row entries and a database revision. Use the existing row ID for a database patch and the row's exact `name` for the event condition. Variable `name` is required; `value` is a string if supplied. Changing a name does not rewrite other events that refer to it.
+- `official-rpg.events.read` takes `mapId`, `eventId`, and optionally `pageIndex`. The current Standard event document is identified by the event ID; this is not a native multi-page editor.
+- `official-rpg.events.edit` takes the same identity plus `expectedRevision` from the last event read, `nodeId` of an existing `if`, `variableName`, `operator` (`==`, `!=`, `>`, `>=`, `<`, or `<=`), and string `expectedValue`. It replaces that node's condition with `check_variable` and preserves graph topology. If the revision changed, read again and reassess the edit before retrying.
+- `official-rpg.events.validate` detects dangling graph edges and `check_variable` conditions with missing variables. `official-rpg.variables.validate` checks declared row fields separately. An edit to a variable row remains in memory until the normal project save. Structural validation does not prove that the branch behaves as intended in the engine.

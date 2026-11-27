@@ -3,6 +3,15 @@
   "pluginId": "official-rpg",
   "templateIds": ["standard"],
   "frontend": "frontend/index.ts",
+  "offlineReaders": [
+    {
+      "readerId": "official-rpg.persisted",
+      "readerContractMajor": 1,
+      "kinds": ["map", "event", "database", "text"],
+      "dataFormatVersions": ["medot-json.v1", "medot.standard-json.v1"],
+      "readerEntry": "readers/persisted.ts"
+    }
+  ],
   "composition": {
     "kind": "template",
     "forTemplates": ["standard"],

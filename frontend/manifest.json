@@ -5,7 +5,7 @@
   "author": "Medot Team",
   "description": "Official RPG project template for Medot Editor.",
   "category": "built-in",
-  "runtimeSetup": "registerRpgAgentTools",
+  "runtimeSetup": "registerRpgRuntime",
   "contributes": {
     "agentRoles": [
       { "id": "official-rpg.events", "title": "RPG event editor", "description": "Edit existing NPC variable condition nodes.", "instructions": "Read event refs and revisions, edit existing check_variable conditions, validate references. Changes persist event editor data. The shipped template has no switch condition contract; do not invent one or claim runtime validation.", "executionClass": "content", "toolIds": ["official-rpg.events.read", "official-rpg.events.edit", "official-rpg.events.validate"] },
