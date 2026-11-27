@@ -43,27 +43,37 @@
         "factory": "insertStandardTilemapWorkflow"
       },
       {
-        "id": "standard-desert-town",
+        "id": "standard-scene-outdoor",
         "requiredModelCapabilities": ["image"],
         "projectTemplateId": "standard",
-        "kind": "desert-town",
+        "kind": "scene-outdoor",
         "insertion": "wrap",
-        "label": "assetCanvas.desertTown.title",
-        "description": "assetCanvas.desertTown.description",
+        "label": "assetCanvas.sceneLayering.outdoor.title",
+        "description": "assetCanvas.sceneLayering.outdoor.description",
         "icon": "mapStitch",
-        "factory": "insertDesertTownWorkflow"
+        "factory": "insertOutdoorSceneLayeringWorkflow"
       },
       {
-        "id": "standard-walking-subgraph",
-        "requiredModelCapabilities": ["image", "walking-video"],
+        "id": "standard-scene-interior",
+        "requiredModelCapabilities": ["image"],
         "projectTemplateId": "standard",
-        "kind": "subgraph",
-        "insertion": "factory",
-        "label": "assetCanvas.subgraph.walking",
-        "description": "assetCanvas.palette.descriptions.walkingSubgraph",
-        "icon": "walkingSubgraph",
-        "factory": "insertStandardWalkingWorkflow",
-        "primary": true
+        "kind": "scene-interior",
+        "insertion": "wrap",
+        "label": "assetCanvas.sceneLayering.interior.title",
+        "description": "assetCanvas.sceneLayering.interior.description",
+        "icon": "mapStitch",
+        "factory": "insertInteriorSceneLayeringWorkflow"
+      },
+      {
+        "id": "standard-walking-fast",
+        "requiredModelCapabilities": ["image"],
+        "projectTemplateId": "standard",
+        "kind": "walking-fast",
+        "insertion": "wrap",
+        "label": "assetCanvas.walkingFast.title",
+        "description": "assetCanvas.walkingFast.description",
+        "icon": "walkingPreset",
+        "factory": "insertFastWalkingWorkflow"
       },
       {
         "id": "standard-walking-preset",
@@ -73,7 +83,7 @@
         "insertion": "factory",
         "label": "assetCanvas.walking.title",
         "description": "assetCanvas.palette.descriptions.walkingPreset",
-        "icon": "walkingPreset",
+        "icon": "walkingSubgraph",
         "factory": "insertStandardWalkingWorkflow"
       }
     ]
