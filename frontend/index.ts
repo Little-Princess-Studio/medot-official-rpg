@@ -11,7 +11,8 @@ import { registerRpgVerificationRunners } from './verificationRunner';
 import { rpgAssetLandingProvider } from './assetLanding';
 import { insertStandardWalkingWorkflow } from './templateCanvasWorkflows';
 import { insertStandardTilemapWorkflow } from './tilemapWorkflow';
-import { insertDesertTownWorkflow } from '@medot/asset-workflows/desert-town';
+import { insertInteriorSceneLayeringWorkflow, insertOutdoorSceneLayeringWorkflow } from '@medot/asset-workflows/scene-layering';
+import { insertFastWalkingWorkflow } from '@medot/asset-workflows/fast-walking';
 
 export const manifest = manifestJson as PluginManifest;
 
@@ -46,7 +47,13 @@ export function registerOfficialRpgPlugin(): boolean | Promise<boolean> {
     new Map(),
     new Map([['scaffoldStandardProject', scaffoldStandardProject]]),
     new Map([['rpgAssetLandingProvider', rpgAssetLandingProvider]]),
-    new Map([['insertStandardWalkingWorkflow', insertStandardWalkingWorkflow], ['insertStandardTilemapWorkflow', insertStandardTilemapWorkflow], ['insertDesertTownWorkflow', insertDesertTownWorkflow]]),
+    new Map([
+      ['insertStandardWalkingWorkflow', insertStandardWalkingWorkflow],
+      ['insertFastWalkingWorkflow', insertFastWalkingWorkflow],
+      ['insertStandardTilemapWorkflow', insertStandardTilemapWorkflow],
+      ['insertOutdoorSceneLayeringWorkflow', insertOutdoorSceneLayeringWorkflow],
+      ['insertInteriorSceneLayeringWorkflow', insertInteriorSceneLayeringWorkflow]
+    ]),
     new Map()
   );
 }
@@ -55,5 +62,6 @@ export { scaffoldStandardProject };
 export { rpgAssetLandingProvider } from './assetLanding';
 export { insertStandardWalkingWorkflow } from './templateCanvasWorkflows';
 export { insertStandardTilemapWorkflow } from './tilemapWorkflow';
-export { insertDesertTownWorkflow };
+export { insertInteriorSceneLayeringWorkflow, insertOutdoorSceneLayeringWorkflow };
+export { insertFastWalkingWorkflow };
 export default registerOfficialRpgPlugin;

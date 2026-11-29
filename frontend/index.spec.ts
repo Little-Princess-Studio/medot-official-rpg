@@ -93,14 +93,16 @@ describe('official RPG plugin registration', () => {
 
     expect(manifest.contributes?.templateCanvasWorkflows?.map((workflow) => workflow.id)).toEqual([
       'standard-tilemap',
-      'standard-desert-town',
-      'standard-walking-subgraph',
+      'standard-scene-outdoor',
+      'standard-scene-interior',
+      'standard-walking-fast',
       'standard-walking-preset'
     ]);
     expect(pluginRegistry.getTemplateCanvasWorkflows('standard').map((workflow) => workflow.kind)).toEqual([
       'tilemap',
-      'desert-town',
-      'subgraph',
+      'scene-outdoor',
+      'scene-interior',
+      'walking-fast',
       'preset'
     ]);
     expect(pluginRegistry.getTemplateCanvasWorkflows('rmva')).toEqual([]);
