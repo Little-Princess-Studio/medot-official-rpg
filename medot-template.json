@@ -3,6 +3,7 @@
   "pluginId": "official-rpg",
   "templateIds": ["standard"],
   "frontend": "frontend/index.ts",
+  "dependencies": ["medot-official-map-editor"],
   "offlineReaders": [
     {
       "readerId": "official-rpg.persisted",
