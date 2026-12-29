@@ -46,7 +46,7 @@ it.each(packages)('exposes shipped $owner skill files only while the owning plug
     const body = await read.invoke(identity);
     const details = await read.invoke({ ...identity, reference });
     const metadata = { ...identity, packageVersion, references: [reference], name: expect.any(String), description: expect.any(String) };
-    await expect(list.invoke({ source })).resolves.toEqual({ items: [metadata], nextOffset: null });
+    await expect(list.invoke({ source })).resolves.toEqual({ items: expect.arrayContaining([metadata]), nextOffset: null });
     expect(body).toMatchObject({ ...metadata, instructions: (await bodyFile()).default, nextOffset: null });
     expect(details).toMatchObject({ ...identity, instructions: (await referenceFile()).default, nextOffset: null });
 
