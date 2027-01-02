@@ -2,8 +2,10 @@ import { registerTemplateSkills } from '@core/agent/templateSkills';
 import { createDatabaseDomainTools, registerTemplateToolProvider } from '@core/agent/templateTools';
 import { version } from '../package.json';
 import { createRpgEventTools } from './agentEvents';
+import { registerRpgVerificationRunners } from './verificationRunners';
 
 export function registerRpgAgentTools(): void {
+  registerRpgVerificationRunners();
   registerTemplateToolProvider('official-rpg', (projectPath) => [...createDatabaseDomainTools('official-rpg.variables', projectPath, {
     variables: { name: { type: 'string', required: true }, value: { type: 'string' } }
   }), ...createRpgEventTools(projectPath)]);
